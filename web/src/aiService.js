@@ -1,4 +1,4 @@
-const GEMINI_API_KEY = (import.meta.env.VITE_GEMINI_API_KEY || '').replace(/['"]/g, '').trim();
+const GEMINI_PROXY_URL = '/api/gemini';
 
 export async function rescheduleStudyPlan(remainingDays, targetGoal, focusArea, energyLevel, incompleteTasks, otherTasks) {
   // Şimdilik rastgelelik uyguluyoruz. İleride AI planlamayı düzelteceğiz.
@@ -14,9 +14,6 @@ export async function rescheduleStudyPlan(remainingDays, targetGoal, focusArea, 
 }
 
 export async function solveAndAnalyzeQuestion(imageBase64) {
-  if (!GEMINI_API_KEY) {
-    throw new Error("Gemini AI API anahtarı (VITE_GEMINI_API_KEY) ayarlanmamış. Lütfen ortam değişkenlerini kontrol edin.");
-  }
   let mimeType = 'image/png';
   let cleanData = imageBase64;
 
@@ -46,7 +43,7 @@ export async function solveAndAnalyzeQuestion(imageBase64) {
   `;
 
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+    const response = await fetch(GEMINI_PROXY_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -73,7 +70,7 @@ export async function solveAndAnalyzeQuestion(imageBase64) {
     });
 
     if (!response.ok) {
-      throw new Error("Gemini AI OCR request failed.");
+      throw new Error("Gemini Vision proxy request failed.");
     }
 
     const data = await response.json();
@@ -163,9 +160,6 @@ export async function generateInitialStudyPlan(
   weeklyHours,
   focusTime
 ) {
-  if (!GEMINI_API_KEY) {
-    throw new Error("Gemini AI API anahtarı (VITE_GEMINI_API_KEY) ayarlanmamış. Lütfen ortam değişkenlerini kontrol edin.");
-  }
   const allowedTasks = MEB_TASK_LIBRARY.filter(t => {
     if (focusArea === "Sayısal") {
       return ["MATEMATİK", "FİZİK", "KİMYA", "BİYOLOJİ", "TÜRKÇE"].includes(t.subject_name);
@@ -230,7 +224,7 @@ export async function generateInitialStudyPlan(
   `;
 
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+    const response = await fetch(GEMINI_PROXY_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

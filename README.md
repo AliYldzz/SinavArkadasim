@@ -1,101 +1,157 @@
-# 🎓 Sınav Yol Arkadaşım
+# Sınav Yol Arkadaşım
 
-Sınav Yol Arkadaşım, YKS'ye (TYT/AYT) hazırlanan öğrenciler için tasarlanmış akıllı, dinamik ve yapay zeka destekli bir çalışma planlayıcısıdır. Proje, öğrencinin alanına (Sayısal, Sözel, Eşit Ağırlık, Dil) ve hedeflerine özel çalışma programları üretir ve "Hata Kumbarası" sayesinde yapılamayan soruların çözümlerini yapay zeka ile sağlar.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-059669?style=for-the-badge&logo=vercel&logoColor=white)](https://up-school-app-preneur-project.vercel.app)
+[![React](https://img.shields.io/badge/React-18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![React Native](https://img.shields.io/badge/React_Native-Expo-000020?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev/)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_%26_Auth-3ECF8E?style=for-the-badge&logo=supabase&logoColor=black)](https://supabase.com/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Gemini](https://img.shields.io/badge/Gemini_API-Vision_%26_JSON-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
 
-🌐 **Canlı Web Uygulaması:** [https://up-school-app-preneur-project.vercel.app/](https://up-school-app-preneur-project.vercel.app/)
+**Sınav Yol Arkadaşım**, Up School programı kapsamında geliştirilen; YKS (TYT/AYT) öğrencilerinin alanına (Sayısal, Sözel, Eşit Ağırlık, Dil) ve çalışma hedeflerine göre kişiselleştirilmiş program oluşturan, **Hata Kumbarası** modülüyle fotoğrafı yüklenen soruları **Gemini Vision** tabanlı görüntü anlama ve çözümleme ile açıklayan web ve mobil çalışma planlayıcısıdır.
 
----
-
-## 🚀 Teknolojiler
-- **Web Arayüzü (Canlı Yayın):** React & Vite (TypeScript/JavaScript) - Vercel üzerinde %100 serverless çalışır.
-- **Mobil Uygulama:** React Native & Expo (TypeScript)
-- **Veritabanı ve Auth:** Supabase (PostgreSQL & Supabase Auth)
-- **Lokal Backend (Geliştirme):** Python & FastAPI & SQLite (SQLAlchemy ORM)
-- **Yapay Zeka Entegrasyonu:** Google Gemini 1.5 Flash (Metin, JSON Ayrıştırma ve Görüntü İşleme / OCR)
+- **Canlı Web Uygulaması:** [up-school-app-preneur-project.vercel.app](https://up-school-app-preneur-project.vercel.app)
 
 ---
 
-## 🎨 Tasarım Sistemi: Soft Sage-Green Light Theme
-Uygulamanın hem web hem de mobil arayüzü, uzun çalışma seanslarında gözü yormaması için modern, hafif ve premium bir **"Soft Sage-Green"** aydınlık temasına dönüştürülmüştür.
+## Sistem Mimarisi
 
-### Renk Paleti ve Tasarım Bileşenleri:
-- **Arka Plan Rengi:** Adaçayı yeşili tonlarında hafif gri-yeşil `#EBF0EC`
-- **Kart ve Paneller:** Saf opak beyaz `#FFFFFF` ve adaçayı renginde ince çerçeveler `#D5DDD6`
-- **Yazılar ve Başlıklar:** Yüksek kontrastlı koyu çam yeşili `#1B2A1C`
-- **İkincil Etiketler / Yardımcı Metinler:** Muted adaçayı yeşili `#6C7E6E`
-- **Dolu Butonlar:** Orman yeşili `#005D32` ve beyaz metinler
-- **Aksanlar:** Matematik dersi ve sayaç için mavi `#3498DB`, streak rozeti ve fizik dersi için mercan `#FF9875`
+```mermaid
+flowchart LR
+    W["Web Frontend\n(React + Vite PWA · Vercel)"] -->|Auth & CRUD / RLS| SB[("Supabase\nPostgreSQL + Auth")]
+    M["Mobile App\n(React Native + Expo)"] -->|Auth & CRUD / RLS| SB
+    W -->|"POST /api/gemini"| PX["Vercel Serverless Proxy\n(api/gemini.js)"]
+    PX -->|"GEMINI_API_KEY (Server-Side)"| GM["Google Gemini API\n(gemini-1.5-flash)"]
+    DEV["Lokal Geliştirme\n(FastAPI + SQLite + DARR)"] -->|"GEMINI_API_KEY (.env)"| GM
+```
 
----
-
-## 📌 Temel Özellikler
-1. **Akıllı Kayıt ve Yönlendirme:** Öğrenciler hedef sıralamalarını ve alanlarını seçerek uygulamaya giriş yaparlar.
-2. **AI Destekli Dinamik Planlama (DARR Algoritması):** Gemini yapay zekası, öğrencinin alanına uymayan konuları ekarte ederek (örn. Sözel öğrencisine Türev sormadan) sadece hedef odaklı, kişiselleştirilmiş 5 günlük bir program çıkartır.
-3. **Akordiyon Çalışma Programı:** Günlük görevler anasayfada yer alırken, haftalık görevler "Programım" sayfasında gün gün açılır-kapanır akordiyon listeler halinde sunulur.
-4. **Hata Kumbarası (Görüntü İşleme & OCR):** Öğrenci yapamadığı bir sorunun fotoğrafını çektiğinde, Gemini vision modeli soruyu OCR ile okur, dersi ve konuyu tespit eder ve detaylı çözümünü sunar.
-5. **Gelişmiş İstatistikler:** Tamamlanan sorular, çalışma süreleri ve seri (streak) günleri profil sayfasında grafiklerle takip edilir.
+### Mimari Bileşenler
+- **Frontend (Web):** React 18 + Vite (PWA destekli), Vercel üzerinde statik olarak yayınlanır (`web/`).
+- **Serverless AI Proxy:** Web istemcisinin Gemini çağrıları `api/gemini.js` üzerinden sunucu tarafında yönlendirilir (`vercel.json`); `GEMINI_API_KEY` tarayıcı paketine (`VITE_`) dahil edilmez.
+- **Veritabanı ve Kimlik Doğrulama:** Supabase (PostgreSQL, Supabase Auth ve Row Level Security — [`supabase_setup.sql`](./supabase_setup.sql)).
+- **Mobil Uygulama:** React Native + Expo (TypeScript) (`mobile/`).
+- **Lokal Geliştirme Backend'i:** Python, FastAPI, SQLAlchemy ORM, SQLite ve kural tabanlı DARR motoru (`backend/`).
 
 ---
 
-## 🛠️ Sunucusuz (Serverless) Supabase & Gemini Geçişi
-Canlı ortamda (Vercel) Python backend çalıştırmanın getirdiği sunucu maliyetleri ve 404/500 yönlendirme hatalarını önlemek amacıyla tüm veritabanı, yetkilendirme ve yapay zeka akışını **%100 client-side sunucusuz (serverless)** mimariye taşıdık.
+## Güvenlik Mimarisi
 
-- **Supabase Auth & Database:** Giriş, kayıt, görev ekleme/güncelleme, hata kumbarası işlemleri ve admin istatistikleri doğrudan tarayıcı üzerinden Supabase istemcisiyle yürütülmektedir.
-- **İstemci Tarafı Gemini API:** AI plan kurtarma (rescheduling) ve soru çözme özellikleri doğrudan Google Gemini API'sine istemci taraflı istek atarak yapılır.
-- **SQLite Database Sync (Lokal):** Lokal geliştirme ortamında çalışan backend için veritabanı şemaları mevcuttur.
+- **Sunucu Tarafı Gemini API Anahtarı:** Web uygulamasında (`web/src/aiService.js`) `VITE_GEMINI_API_KEY` kullanılmaz. Tüm Gemini istekleri `/api/gemini` ucuna (`api/gemini.js`) gönderilir; API anahtarı yalnızca Vercel ortam değişkeni (`GEMINI_API_KEY`) olarak sunucuda tutulur.
+- **Supabase İstemci Anahtarı:** `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` istemci tarafında yer alır; veri erişimi Supabase **Row Level Security (RLS)** politikalarıyla sınırlandırılır.
+- **Mobil Notu:** Geliştirme ortamında `mobile/lib/aiService.ts` doğrudan ortam değişkeni okur; mobil uygulamanın üretim derlemelerinde de aynı sunucu proxy'sine (`/api/gemini`) yönlendirilmesi önerilir.
+- **Ortam Şablonları:** Gerçek anahtarlar `.gitignore` (`.env*`) ile korunur; örnek şablonlar [`web/.env.example`](./web/.env.example) ve [`backend/.env.example`](./backend/.env.example) dosyalarında yer alır.
+
+---
+
+## DARR Algoritması ve AI Planlama Mantığı
+
+Projede **iki farklı planlama katmanı** bulunur ve her birinin rolü aşağıda açıkça ayrılmıştır:
+
+### 1. Kural Tabanlı DARR Motoru (`backend/app/darr_engine/engine.py`)
+**DARR (Dynamic Adaptive Road Re-routing)**, öğrencinin kaçırdığı veya aksattığı görevleri kalan süre ve bilişsel yüke göre yeniden dağıtan kural tabanlı optimizasyon motorudur:
+- **Girdiler:** Sınava kalan gün sayısı, haftalık/günlük çalışma süresi limiti, öğrencinin anlık enerji seviyesi (`1–5`), konu ağırlık/zorluk tablosu (`CURRICULUM_DATA`) ve ön koşul bağımlılık ağacı (`PREREQUISITES` — ör. *Fonksiyonlar → Türev → İntegral*, *Newton → Basit Harmonik Hareket*).
+- **Öncelik Puanı:**
+  - Enerji verimlilik katsayısı: `energy_factor = 0.6 + (energy_level * 0.1)` (`1 → 0.7`, `5 → 1.1`)
+  - Görev önceliği: `priority_score = (weight * 100) / max(1, remaining_days * daily_goal_hours * energy_factor)`
+- **Bilişsel Yük Dengeleme:** Ön koşul sıralamasını koruyarak ve aynı güne birden fazla `"Zor"` konu gelmesini önleyerek görevleri 7 günlük takvime yerleştirir. Backend'de (`backend/app/api/endpoints/plan.py`) Gemini yanıtı alınamadığında veya hibrit akışta doğrudan devreye girer.
+
+### 2. Gemini Tabanlı Başlangıç Planı ve Soru Çözümleme (`gemini-1.5-flash`)
+- **Başlangıç Çalışma Planı (`generateInitialStudyPlan`):** Öğrencinin alanına (Sayısal, Sözel, Eşit Ağırlık, Dil) göre filtrelenen yerleşik MEB görev havuzundan (`MEB_TASK_LIBRARY`) pedagojik kurallarla (ilk 3 gün kolay görevlerle güven inşası, zayıf derslere kademeli geçiş, ön koşul sırası) 5 günlük yapılandırılmış JSON planı üretilir.
+- **Hata Kumbarası (`solveAndAnalyzeQuestion`):** Yüklenen soru fotoğrafı **Gemini Vision tabanlı görüntü anlama ve soru çözümleme** ile analiz edilerek metin, ders, konu, zorluk seviyesi ve adım adım çözüm JSON olarak döndürülür.
+- **Model Yapılandırması:** Varsayılan model **`gemini-1.5-flash`**'tır; sunucu proxy'sinde `GEMINI_MODEL` ortam değişkeni ile izin verilen güncel modellere (`gemini-2.0-flash`, `gemini-2.5-flash`) kod değişikliği olmadan geçilebilir.
+- **Şeffaflık Notu:** Canlı web/mobil istemcisindeki `rescheduleStudyPlan` işlevi şu an geçici rastgele gün dağıtımı kullanmaktadır; istemci tarafının da `backend/app/darr_engine/engine.py` içindeki tam DARR motoruna bağlanması sonraki geliştirme adımıdır.
 
 ---
 
-## ⚙️ Kurulum ve Çalıştırma
+## Web ve Mobil Özellik Karşılaştırması
 
-### 1. Supabase Veritabanı Kurulumu (İlk Kurulum)
-Veritabanı tablolarını ve RLS politikalarını Supabase üzerinde oluşturmak için:
-1. [Supabase Dashboard](https://supabase.com/dashboard) adresine gidip projenizi açın.
-2. Sol menüden **SQL Editor** simgesine tıklayın ve **New Query** oluşturun.
-3. Proje ana dizinindeki [supabase_setup.sql](file:///c:/Users/06aly/OneDrive/Desktop/up-school-app-preneur-project/supabase_setup.sql) dosyasının içeriğini kopyalayıp editöre yapıştırın ve **Run** tuşuna basarak çalıştırın.
-
-### 2. Web Uygulamasını Çalıştırma (React / Vite)
-1. `web` klasörünün içine gidin:
-   ```bash
-   cd web
-   npm install
-   ```
-2. `web` klasöründe `.env.local` adında bir dosya oluşturun ve Supabase/Gemini anahtarlarınızı girin:
-   ```env
-   VITE_SUPABASE_URL=https://sizin_supabase_url.supabase.co
-   VITE_SUPABASE_ANON_KEY=sizin_anon_key
-   VITE_GEMINI_API_KEY=sizin_gemini_api_key
-   ```
-3. Lokal geliştirme sunucusunu başlatın:
-   ```bash
-   npm run dev
-   ```
-
-### 3. Mobil Uygulamayı Başlatma (React Native / Expo)
-1. `mobile` klasörüne gidin ve bağımlılıkları kurun:
-   ```bash
-   cd mobile
-   npm install
-   ```
-2. Expo geliştirici aracını başlatın:
-   ```bash
-   npx expo start -c
-   ```
-   Expo Go uygulaması ile karekodu okutarak emülatörde veya gerçek cihazda test edebilirsiniz.
-
-### 4. Lokal Backend Başlatma (FastAPI - Geliştirme Amaçlı)
-1. `backend` klasörüne gidip sanal ortam oluşturun ve başlatın:
-   ```bash
-   cd backend
-   python -m venv venv
-   .\venv\Scripts\activate   # Windows
-   pip install -r requirements.txt
-   ```
-2. `.env` dosyası oluşturup `GEMINI_API_KEY` değerini girin.
-3. Sunucuyu başlatın:
-   ```bash
-   python -m uvicorn app.main:app --reload --host 0.0.0.0
-   ```
+| Özellik | Web (`web/`) | Mobil (`mobile/`) |
+| :--- | :---: | :---: |
+| Supabase Auth (Giriş / Kayıt / Alan Seçimi) | Evet | Evet |
+| Günlük & Haftalık Çalışma Programı | Evet | Evet |
+| Hata Kumbarası (Gemini Vision Soru Çözümleme) | Evet | Evet |
+| Çalışma Zamanlayıcısı (Timer / Focus) | Evet | Evet |
+| Dersler, Profil & İstatistikler | Evet | Evet |
+| Admin İstatistik Paneli | Evet (`Admin.jsx`) | — |
+| PWA Desteği (Offline Cache) | Evet (`vite-plugin-pwa`) | — |
+| Çevrimdışı İstek Kuyruğu (`offlineQueue.ts`) | — | Evet |
 
 ---
-*Bu proje, öğrencilerin sınav maratonundaki psikolojik ve bilişsel yükünü hafifletmek için en son AI teknolojileri ve modern sunucusuz bulut mimarileri ile geliştirilmiştir.*
+
+## Ekran Görüntüleri
+
+> Web ve mobil uygulamaya ait ekran görüntüleri `docs/screenshots/` altına eklendiğinde bu bölümde görüntülenecektir. Canlı web arayüzü [up-school-app-preneur-project.vercel.app](https://up-school-app-preneur-project.vercel.app) üzerinden incelenebilir.
+
+---
+
+## Kurulum ve Çalıştırma
+
+### 1. Supabase Veritabanı Kurulumu
+1. [Supabase Dashboard](https://supabase.com/dashboard) üzerinden projenizi açın.
+2. **SQL Editor → New Query** ekranında [`supabase_setup.sql`](./supabase_setup.sql) dosyasının içeriğini çalıştırarak tabloları ve RLS politikalarını oluşturun.
+
+### 2. Web Uygulaması (React + Vite)
+Örnek ortam dosyasını kopyalayıp kendi Supabase bilgilerinizi girin:
+
+```bash
+cd web
+cp .env.example .env.local
+```
+
+Bağımlılıkları kurun ve geliştirme sunucusunu başlatın:
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+*(Canlı Vercel dağıtımında sunucu ortam değişkeni olarak `GEMINI_API_KEY` tanımlanmalıdır; `VITE_GEMINI_API_KEY` kullanılmamalıdır.)*
+
+### 3. Mobil Uygulama (React Native + Expo)
+```bash
+cd mobile
+npm install
+```
+
+```bash
+npx expo start -c
+```
+
+### 4. Lokal Backend (FastAPI + SQLite + DARR)
+Örnek ortam dosyasını kopyalayıp `GEMINI_API_KEY` değerini tanımlayın:
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+Sanal ortam oluşturup bağımlılıkları yükleyin:
+
+```bash
+python -m venv venv
+# Windows
+.\venv\Scripts\activate
+# macOS / Linux
+source venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+FastAPI sunucusunu başlatın:
+
+```bash
+python -m uvicorn app.main:app --reload --host 0.0.0.0
+```
+
+---
+
+## Test ve Doğrulama
+
+- Repoda API ve Gemini bağlantılarını doğrulamak için manuel test betikleri bulunmaktadır (`test.py`, `backend/test_endpoint.py`, `backend/test_gemini_now.py`).
+- Otomatik birim/entegrasyon test paketi (`pytest` / `vitest`) henüz eklenmemiştir; DARR motoru (`backend/app/darr_engine/engine.py`) ve `/api/gemini` proxy'si için otomatik test kapsamı sonraki aşamada planlanmaktadır.
+
+---
+
+*Up School programı kapsamında geliştirilmiştir · [Ali Yıldız](https://github.com/AliYldzz)*
